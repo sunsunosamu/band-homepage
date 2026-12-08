@@ -1,11 +1,13 @@
 # 鹿茸猫鸡 · 乐队主页
 
-静态站，需要用本地服务器打开（页面脚本是 ES 模块，直接双击 `index.html` 加载不了），例如 `python -m http.server`；需要联网加载 Google Fonts 和 B 站播放器。
+静态站，需要用本地服务器打开（页面脚本是 ES 模块，直接双击 `index.html` 加载不了），例如 `python -m http.server`；B 站播放器和唱机音源需要联网。
 
 - `index.html`：主页（翻唱、全部 42 支曲目、乐手、留言板）
 - `recruit.html`：招募乐手页
 - `site.css`：两个页面共用的样式（配色、字体、曲目单、留言板、招募）
 - `vinyl.css`、`vinyl.js`：首页的拟真唱机（唱片、转盘、唱臂和播放）
+- `fonts/`：自托管的 Noto Serif SC / Noto Sans SC，只含站上用到的字（由 `scripts/subset_fonts.py` 生成）
+- `scripts/`：生成字体子集的脚本
 - `img/`：从 B 站封面裁出的不露脸局部照（672×378 / 1080p 小图，待换原图）
 - `assets/`：design-taste-frontend skill 的样式与脚本套件
 - `data/鹿茸猫鸡-B站资料包.zip`：B 站资料包（视频列表、播放数据、成员、封面）
@@ -20,6 +22,16 @@
 两个都取不到时唱臂旁显示“暂时放不了”。歌曲本身没有授权。
 
 换歌：只能换网易云上免费的歌。把 `index.html` 底部 `.tonearm` 里两个 `<source>` 的 id 换掉，再把唱臂按钮的 `aria-label` 和 `.tonearm__now` 里的歌名一起改掉。
+
+## 字体
+
+页面用的 Noto Serif SC（标题）和 Noto Sans SC（正文）放在 `fonts/`，只保留了两个页面和站内脚本里出现过的字，四个字重一共约 600 KB（从 Google Fonts 加载要 3 MB 多）。**页面加了新字（新歌名、新成员 ID）之后要重新生成**，否则新字会用系统字体显示：
+
+1. 装工具（放在临时虚拟环境里就行，不用进仓库）：`pip install fonttools brotli`
+2. 从 [google/fonts](https://github.com/google/fonts) 取源字体 `ofl/notoserifsc/NotoSerifSC[wght].ttf` 和 `ofl/notosanssc/NotoSansSC[wght].ttf`
+3. `python scripts/subset_fonts.py <NotoSerifSC[wght].ttf> <NotoSansSC[wght].ttf>`，它会重写 `fonts/` 里的 woff2 和 `fonts.css`，并打印每个字重缺了哪些字
+
+字体是 SIL Open Font License 1.1，可以自由托管，协议原文在 `fonts/OFL-*.txt`（随字体一起分发，别删）。
 
 ## 待填的占位
 
