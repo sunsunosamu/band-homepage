@@ -36,6 +36,24 @@ const setDown = (down) => {
 
 let moving = false, down = false, failed = false;
 
+// a source that never answers raises no error, so after the needle lands give each source a deadline
+const LOAD_TIMEOUT_MS = 12000;
+const sources = [...audio.querySelectorAll('source')].map((s) => s.src);
+let watchdog = 0;
+const sounding = () => !audio.paused && !audio.muted && audio.readyState >= 3;
+// AbortError only means a newer load or pause cut this play() short; the watchdog covers it if nothing follows
+const play = () => audio.play().catch((e) => { if (e.name !== 'AbortError') fail(); });
+function watch() {
+  clearTimeout(watchdog);
+  watchdog = setTimeout(() => {
+    if (!down || sounding()) return;
+    const next = sources[Math.max(0, sources.indexOf(audio.currentSrc)) + 1];
+    if (!next) return fail();
+    audio.src = next;   // overrides the <source> list; errors now fire on the <audio> itself
+    play(); watch();
+  }, LOAD_TIMEOUT_MS);
+}
+
 async function drop() {
   failed = false;
   down = true; setDown(true);
@@ -43,17 +61,22 @@ async function drop() {
   const resumeAt = audio.currentTime;
   // play() inside the click so every browser allows sound; muted until the needle lands
   audio.muted = true;
-  audio.play().catch((e) => { if (e.name !== 'AbortError') fail(); });
+  play();
   rampSpin(1, 900);
   arm.classList.add('is-lifted'); await wait(LIFT_MS);
   setAngle(trackAngle()); await wait(SWING_MS);
   arm.classList.remove('is-lifted'); await wait(LIFT_MS);
   if (failed) return lift();
-  audio.currentTime = resumeAt;
+  // rewind what the muted lead-in played; before metadata some browsers throw on a seek
+  if (audio.readyState && audio.currentTime > resumeAt) audio.currentTime = resumeAt;
   audio.muted = false;
+  if (sounding()) status.textContent = '';
+  if (audio.paused) play();   // the first play() was interrupted
+  watch();
 }
 
 async function lift() {
+  clearTimeout(watchdog);
   down = false; setDown(false);
   arm.classList.add('is-lifted');
   audio.pause();   // the sound stops as the stylus leaves the groove
@@ -77,10 +100,10 @@ function fail() {
 
 arm.addEventListener('click', () => move(down ? lift : drop));
 audio.addEventListener('playing', () => { if (!audio.muted) status.textContent = ''; });
-audio.addEventListener('volumechange', () => { if (!audio.muted && !audio.paused) status.textContent = ''; });
 audio.addEventListener('timeupdate', () => { if (down && !moving) setAngle(trackAngle()); });
 audio.addEventListener('ended', () => { audio.currentTime = 0; move(lift); });
 // paused from outside (media keys, OS controls): put the arm back too
 audio.addEventListener('pause', () => { if (down && !moving && !audio.ended) move(lift); });
 // with <source> children the browser falls through them on its own; only the last one failing means nothing can play
 audio.querySelector('source:last-of-type').addEventListener('error', fail);
+audio.addEventListener('error', fail);   // a src set by the watchdog failed
