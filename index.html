@@ -103,7 +103,11 @@
         <p>播放最多的一支，出自《关于莉莉周的一切》，2025 年 11 月发在 B 站。</p>
       </div>
       <div class="listen__frame">
-        <iframe src="https://player.bilibili.com/player.html?bvid=BV1YZ1tBjEF8&amp;autoplay=0" title="鹿茸猫鸡翻唱「飛べない翼」B 站视频" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <!-- the Bilibili player costs ~40 requests, so it loads on the first click; without JS the link opens the video on Bilibili -->
+        <a class="listen__play" href="https://www.bilibili.com/video/BV1YZ1tBjEF8" rel="noopener" data-bvid="BV1YZ1tBjEF8" data-title="鹿茸猫鸡翻唱「飛べない翼」B 站视频">
+          <img src="img/listen-cover.jpg" alt="" width="960" height="540" loading="lazy">
+          <span class="listen__btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>播放「飛べない翼」</span>
+        </a>
       </div>
     </div>
   </section>
@@ -362,6 +366,20 @@
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
 <script>
+  // first listen: swap the poster link for the Bilibili player on the first click
+  document.querySelector('.listen__play')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    const link = e.currentTarget;
+    const player = document.createElement('iframe');
+    player.src = `https://player.bilibili.com/player.html?bvid=${link.dataset.bvid}&autoplay=1`;
+    player.title = link.dataset.title;
+    player.allow = 'autoplay; fullscreen';
+    player.allowFullscreen = true;
+    player.referrerPolicy = 'strict-origin-when-cross-origin';
+    link.replaceWith(player);
+    player.focus();
+  }, { once: true });
+
   // Twikoo guestbook. After deploying the backend, put the CloudBase envId or the Vercel URL here.
   const TWIKOO_ENV_ID = '';
   if (TWIKOO_ENV_ID) {

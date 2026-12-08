@@ -52,7 +52,16 @@ img[data-source="client"] { filter: grayscale(1) contrast(1.18) brightness(1.02)
 /* first listen: the most-played cover, playable right here */
 /* width capped by the screen height left under the heading (~170px), so the 16:9 player fits the one-screen section */
 .listen__frame { position: relative; aspect-ratio: 16 / 9; width: min(100%, calc((var(--ly-fit) - 170px) * 16 / 9)); background: var(--surface); }
-.listen__frame > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.listen__frame > :is(iframe, .listen__play) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* poster until the first click loads the player */
+.listen__play { display: grid; place-items: center; overflow: hidden; color: var(--p-accent-ink); text-decoration: none; }
+.listen__play > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.listen__btn { position: relative; display: inline-flex; align-items: center; gap: var(--s-2); padding: var(--s-3) var(--s-5);
+  background: var(--p-accent); font: 500 var(--t-body)/1 var(--font-text); transition: transform .2s cubic-bezier(0.23, 1, 0.32, 1); }
+.listen__btn svg { width: 1.1em; height: 1.1em; fill: currentColor; }
+.listen__play:hover .listen__btn { transform: scale(1.04); }
+.listen__play:focus-visible { outline: 3px solid var(--p-accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .listen__btn { transition: none; } }
 .listen .section-head { margin-bottom: var(--s-6); }
 
 /* setlist: every cover, grouped by year, numbered by upload order, two columns that fill top to bottom.
