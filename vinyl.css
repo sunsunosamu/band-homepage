@@ -1,0 +1,82 @@
+/* turntable in the page background, centre-right. The deck (z 0) paints over the section grounds but under each
+   section's .wrap (z 1), so text stays on top; the tonearm (z 31) floats above the content so it can be clicked.
+   --vd is the record diameter, --vx/--vy its centre */
+:root {
+  --vd: min(calc(100svh - var(--nav, 64px) - 48px), 60vw);
+  --vx: 58vw;   /* leaves room right of the record for the arm base */
+  --vy: calc(var(--nav, 64px) + (100svh - var(--nav, 64px)) / 2);
+}
+@media (max-width: 767px) { :root { --vd: 86vw; --vx: 42vw; } }
+
+/* ---- deck: everything round. The platter is 3% wider than the record so its strobe rim shows ---- */
+.deck {
+  position: fixed; z-index: 0; pointer-events: none;
+  opacity: .1; mix-blend-mode: multiply;   /* .1 keeps muted text over the record at 4.5:1 */
+  left: calc(var(--vx) - var(--vd) * .515); top: calc(var(--vy) - var(--vd) * .515);
+  width: calc(var(--vd) * 1.03); aspect-ratio: 1; border-radius: 50%;
+  box-shadow: calc(var(--vd) * .012) calc(var(--vd) * .03) calc(var(--vd) * .06) rgb(0 0 0 / .45), 2px 4px 10px rgb(0 0 0 / .35);
+}
+.deck__spin { position: absolute; inset: 0; border-radius: 50%; }
+.deck__platter {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / .35), transparent 40% 60%, rgb(0 0 0 / .45)),
+    repeating-conic-gradient(#e8e8e8 0 1.1deg, #6f6f6f 1.1deg 2.4deg);
+}
+.deck__record {
+  position: absolute; inset: 1.456%; border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, transparent 0 34%, #151515 34.4% 43.6%, transparent 44%),        /* glossy run-out */
+    radial-gradient(circle closest-side, transparent 0 55.6%, #040404 55.8% 56.4%, transparent 56.6%),    /* gaps between tracks */
+    radial-gradient(circle closest-side, transparent 0 67.1%, #040404 67.3% 67.9%, transparent 68.1%),
+    radial-gradient(circle closest-side, transparent 0 79.1%, #040404 79.3% 79.9%, transparent 80.1%),
+    radial-gradient(circle closest-side, transparent 0 96.2%, #191919 96.5% 99.4%, #2c2c2c 99.6%),      /* lead-in and raised edge */
+    repeating-radial-gradient(circle, #0b0b0b 0 1px, #1c1c1c 1.6px, #0f0f0f 2.4px),                      /* grooves */
+    #111;
+}
+.deck__label { position: absolute; inset: 33.5%; border-radius: 50%; overflow: hidden; }
+.deck__label svg { display: block; width: 100%; height: 100%; }
+.deck__label text { font-family: var(--font-display); fill: var(--p-ink); }
+/* the two light streaks stay put while the record turns under them */
+.deck__sheen {
+  position: absolute; inset: 1.456%; border-radius: 50%; mix-blend-mode: screen;
+  background:
+    conic-gradient(from -64deg, transparent 0deg, rgb(255 255 255 / .17) 22deg, transparent 50deg 180deg, rgb(255 255 255 / .12) 203deg, transparent 230deg),
+    radial-gradient(circle at 30% 26%, rgb(255 255 255 / .09), transparent 46%);
+  mask: radial-gradient(circle closest-side, transparent 0 34.2%, #000 34.6%);
+}
+.deck__spindle {
+  position: absolute; left: 50%; top: 50%; width: 2.3%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #b4b4b4 38%, #575757 72%, #2e2e2e);
+  box-shadow: 1px 2px 3px rgb(0 0 0 / .6);
+}
+
+/* ---- tonearm (S-shaped, headshell offset 25deg): pivot at (centre + .56vd, centre - .40vd).
+   The 160x640 arm box is drawn at .001464vd a unit and pivots at its (100, 110) = (62.5%, 17.1875%) ---- */
+.tonearm {
+  position: fixed; z-index: 31; pointer-events: none;
+  left: calc(var(--vx) + var(--vd) * .4136); top: calc(var(--vy) - var(--vd) * .5611);
+  width: calc(var(--vd) * .2343); height: calc(var(--vd) * .937);
+}
+.tonearm__base { position: absolute; left: 62.5%; top: 17.1875%; width: calc(var(--vd) * .2); aspect-ratio: 1; translate: -50% -50%;
+  filter: drop-shadow(3px 6px 6px rgb(0 0 0 / .45)); }
+.tonearm__rest { position: absolute; left: 68.1%; top: 66.4%; width: calc(var(--vd) * .03); height: calc(var(--vd) * .055); translate: -50% -50%;
+  border-radius: 3px; background: linear-gradient(90deg, #4a4a4a, #e6e6e6 40%, #9a9a9a 60%, #3c3c3c); box-shadow: 3px 5px 6px rgb(0 0 0 / .45); }
+.tonearm__arm {
+  position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: none;
+  rotate: var(--angle, 0deg); transform-origin: 62.5% 17.1875%;
+  filter: drop-shadow(5px 9px 4px rgb(0 0 0 / .5));
+  transition: rotate 1s cubic-bezier(.45, 0, .25, 1), scale .3s ease, filter .3s ease;
+}
+.tonearm__arm svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tonearm__arm svg :is(rect, path, circle, use) { pointer-events: visiblePainted; }   /* only the arm itself takes clicks, not its box */
+.tonearm__arm.is-lifted { scale: 1.035; filter: drop-shadow(16px 26px 11px rgb(0 0 0 / .3)); }
+@media (hover: hover) { .tonearm__arm:not(.is-lifted):hover { filter: drop-shadow(8px 13px 6px rgb(0 0 0 / .42)); } }
+.tonearm__arm:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+/* the caption covers the content under it, so it shows only while playing, loading or failed */
+.tonearm__now { position: absolute; top: 100%; right: 0; margin-top: var(--s-2); padding: var(--s-1) var(--s-3); white-space: nowrap;
+  font-size: var(--t-small); color: var(--ink); background: var(--p-bg); border: 1px solid var(--ink); visibility: hidden; }
+[data-vinyl="on"] .tonearm__now, .tonearm:has(.tonearm__status:not(:empty)) .tonearm__now { visibility: visible; }
+
+@media (prefers-reduced-motion: reduce) { .tonearm__arm { transition: none; } }

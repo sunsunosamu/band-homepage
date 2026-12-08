@@ -5,9 +5,21 @@
 - `index.html`：主页（翻唱、全部 42 支曲目、乐手、留言板）
 - `recruit.html`：招募乐手页
 - `site.css`：两个页面共用的样式（配色、字体、曲目单、留言板、招募）
+- `vinyl.css`、`vinyl.js`：首页的拟真唱机（唱片、转盘、唱臂和播放）
 - `img/`：从 B 站封面裁出的不露脸局部照（672×378 / 1080p 小图，待换原图）
 - `assets/`：design-taste-frontend skill 的样式与脚本套件
 - `data/鹿茸猫鸡-B站资料包.zip`：B 站资料包（视频列表、播放数据、成员、封面）
+
+## 唱机
+
+首页背景里的唱机（`vinyl.css`、`vinyl.js`，唱片压在文字下面，唱臂浮在上面好点）：点唱臂会抬起、摆到唱片上再落针，落针后开始播放，唱臂随进度往内圈走；再点抬臂暂停，转盘惯性减速。播放 indigo la End「通り恋」（网易云歌曲 id 1394600476，免费歌，能放整首）。浏览器按顺序试两个音源：
+
+1. 网易云外链 `music.163.com/song/media/outer/url?id=<id>.mp3`：只对免费歌有效，VIP 歌会报错。
+2. [Meting](https://github.com/metowolf/Meting) 公共接口 `api.injahow.cn`：备用；非官方接口，VIP 歌只能拿到 30 秒试听。
+
+两个都取不到时唱臂旁显示“暂时放不了”。歌曲本身没有授权。
+
+换歌：只能换网易云上免费的歌。把 `index.html` 底部 `.tonearm` 里两个 `<source>` 的 id 换掉，再把唱臂按钮的 `aria-label` 和 `.tonearm__now` 里的歌名一起改掉。
 
 ## 待填的占位
 

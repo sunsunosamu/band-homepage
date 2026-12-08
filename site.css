@@ -29,9 +29,11 @@ img[data-source="client"] { filter: grayscale(1) contrast(1.18) brightness(1.02)
 @media (hover: hover) { figure:hover > img[data-source="client"], .hero__media:hover > img[data-source="client"] { filter: none; } }
 @media (prefers-reduced-motion: reduce) { img[data-source="client"] { transition: none; } }
 
-/* the logo mark becomes a hand-pressed seal */
+/* header logo: the LRMJ antler-cat head beside the name */
 .nav__logo { font-weight: 700; }
-.mark.mark--initial { transform: rotate(-6deg); font-weight: 700; }
+.nav__logo img { height: 32px; }   /* same file as the favicon */
+.footer__brand { display: inline-block; }
+.footer__brand img { display: block; height: 120px; width: auto; }   /* full LRMJ lockup: the antler cat over the wordmark */
 
 /* the section's one photograph on the split's right column */
 .develop { margin: 0; border-radius: var(--r-lg); overflow: hidden; height: min(560px, var(--ly-fit)); }
