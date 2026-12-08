@@ -24,74 +24,13 @@
 <link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
 <link rel="stylesheet" href="assets/layout/layout.css">
 <link rel="stylesheet" href="assets/icons/icon.css">
-<style>
-:root {
-  /* gig-flyer direction: photocopied newsprint, ink, one vermilion seal */
-  --p-bg: #eee8dc; --p-surface: #e3dbca; --p-ink: #1b1915; --p-muted: #625b4f;
-  --p-accent: #b8402a; --p-accent-ink: #f6f1e7; --p-action: #1b1915; --p-action-ink: #eee8dc;
-  --p-inv-bg: #1b1915; --p-inv-surface: #24211c; --p-inv-ink: #eee8dc; --p-inv-muted: #a59d8e;
-  --p-inv-accent: #d0583f; --p-inv-accent-ink: #1b1915; --p-inv-action: #eee8dc; --p-inv-action-ink: #1b1915;
-  /* Noto SC families carry Chinese, kana and Latin, so song titles need no extra face */
-  --font-display: "Noto Serif SC", "Songti SC", "SimSun", serif;
-  --font-text: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --display-weight: 700;
-  /* CJK sits on a fixed em grid: no negative tracking on Chinese headlines */
-  --display-tracking: 0;
-  --display-tracking-xl: 0;
-}
-/* CJK display needs 1.3+ leading; the kit's Latin 1.02-1.04 makes Chinese lines collide */
-h1, h2, h3, .hero h1 { line-height: 1.3; }
-.hero h1 .nb { display: inline-block; white-space: nowrap; }   /* break between phrases, never inside 日本邦摇 */
-
-/* newsprint grain over the whole page */
-body::after {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; opacity: .35; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* the low-res cover crops read as photocopies; colour comes back on hover */
-img[data-source="client"] { filter: grayscale(1) contrast(1.18) brightness(1.02); mix-blend-mode: multiply; transition: filter .45s cubic-bezier(0.23, 1, 0.32, 1); }
-@media (hover: hover) { figure:hover > img[data-source="client"], .hero__media:hover > img[data-source="client"] { filter: none; } }
-@media (prefers-reduced-motion: reduce) { img[data-source="client"] { transition: none; } }
-
-/* the logo mark becomes a hand-pressed seal */
-.nav__logo { font-weight: 700; }
-.mark.mark--initial { transform: rotate(-6deg); font-weight: 700; }
-
-/* setlist: numbered, tabular, continuous across both columns */
-#songs .grid { counter-reset: song; }
-#songs .rows > li { grid-template-columns: 2.4em minmax(0, 1fr) auto; }
-#songs .rows > li::before { counter-increment: song; content: counter(song, decimal-leading-zero); color: var(--muted); font-variant-numeric: tabular-nums; }
-#songs .rows__value { grid-column: 3; }
-#picks .rows__name small { white-space: nowrap; }   /* keep "2025 年 11 月" on one line */
-
-/* first listen: the most-played cover, playable right here */
-.listen__frame { position: relative; aspect-ratio: 16 / 9; background: var(--surface); }
-.listen__frame > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.listen .section-head { margin-bottom: var(--s-6); }
-</style>
+<link rel="stylesheet" href="site.css">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <link rel="modulepreload" href="assets/moments/moments.js">
 <link rel="modulepreload" href="assets/moments/lib.js">
 <link rel="modulepreload" href="assets/moments/picture-develops/moment.js">
-<style>
-  /* picture-develops: the section's one photograph on the split's right column */
-  .develop { margin: 0; border-radius: var(--r-lg); overflow: hidden; height: min(560px, var(--ly-fit)); }
-  .develop > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  @media (max-width: 1023px) { .develop { height: auto; aspect-ratio: 4 / 3; margin-top: var(--s-7); } }
-  .rows__name small { margin-left: var(--s-3); }
-  @media (max-width: 1023px) { #players .develop { margin: 0 0 var(--s-7); } }   /* photo now comes first in #players */
-  @media (max-width: 639px) { #players .develop { aspect-ratio: 16 / 9; } #picks .develop { aspect-ratio: 12 / 5; margin-top: var(--s-5); } #songs .rows li { padding-block: 4px; min-height: 44px; } #songs .rows__name { display: inline-flex; align-items: center; min-height: 44px; } }
-  @media (min-width: 640px) and (max-width: 1023px) {
-    #picks .wrap.grid, #players .wrap.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    #picks .wrap.grid > *, #players .wrap.grid > * { grid-column: auto; }
-    #picks .develop, #players .develop { height: auto; aspect-ratio: auto; margin-top: 0; }
-    #songs .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    #songs .grid > .span-6 { grid-column: auto; }
-  }
-</style>
 </head>
 <body>
 <!-- type: service (site-kind other)
@@ -115,8 +54,8 @@ img[data-source="client"] { filter: grayscale(1) contrast(1.18) brightness(1.02)
             </a>
             <a class="menu-card span-4" href="#songs">
               <div class="panel"><img class="frame__img" src="img/hero-mic.jpg" alt="主唱握着麦克风站在谱架后" loading="lazy"></div>
-              <span class="t-card">最近的曲目</span>
-              <span class="t-small muted">16 支，从新到旧</span>
+              <span class="t-card">全部曲目</span>
+              <span class="t-small muted">42 支，从 2024 年 5 月到现在</span>
             </a>
             <a class="menu-card span-4" href="#players">
               <div class="panel"><img class="frame__img" src="img/drums.jpg" alt="排练室里的鼓组" loading="lazy"></div>
@@ -128,6 +67,8 @@ img[data-source="client"] { filter: grayscale(1) contrast(1.18) brightness(1.02)
       </div>
       <div class="nav__item"><a class="nav__link" href="#songs">曲目</a></div>
       <div class="nav__item"><a class="nav__link" href="#players">乐手</a></div>
+      <div class="nav__item"><a class="nav__link" href="#guestbook">留言</a></div>
+      <div class="nav__item"><a class="nav__link" href="recruit.html">招募</a></div>
     </nav>
     <div class="nav__actions">
       <a class="btn btn--secondary" href="https://space.bilibili.com/7724761" rel="noopener">B 站主页</a>
@@ -187,38 +128,73 @@ img[data-source="client"] { filter: grayscale(1) contrast(1.18) brightness(1.02)
     </div>
   </section>
 
-  <section class="section" id="songs" aria-labelledby="songs-h" style="--hm: 2">
+  <section class="section" id="songs" aria-labelledby="songs-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="songs-h">最近的 16 支翻唱</h2>
-        <p>从新到旧排，点歌名去 B 站看。更早的 26 支在 B 站主页。</p>
+        <h2 id="songs-h">全部 42 支翻唱</h2>
+        <p>按年份从新到旧排，编号是发布顺序，点歌名去 B 站看。</p>
       </div>
-      <div class="grid grid--top">
-        <ul class="rows span-6">
-          <li><a class="rows__name" href="https://www.bilibili.com/video/BV1EXkazLEHP" rel="noopener">hyukoh「WI ING WI ING」</a><span class="rows__value">12 月</span></li>
-          <li><a class="rows__name" href="https://www.bilibili.com/video/BV1Bjk1z7Ehh" rel="noopener">Heavenstamp「Hype」</a><span class="rows__value">12 月</span></li>
-          <li><a class="rows__name" href="https://www.bilibili.com/video/BV1i84z6gE9x" rel="noopener">揺れるは幽霊「echoes of fading girl」</a><span class="rows__value">11 月</span></li>
-          <li><a class="rows__name" href="https://www.bilibili.com/video/BV1fZn86qEJE" rel="noopener">Blur「Best Days」</a><span class="rows__value">10 月</span></li>
-          <li><a class="rows__name" href="https://www.bilibili.com/video/BV1iFpu6CEDq" rel="noopener">indigo la End「抱きしめて」</a><span class="rows__value">10 月</span></li>
-          <li><a class="rows__name" href="https://www.bilibili.com/video/BV1DEbT65Eu6" rel="noopener">RADWIMPS「そっけない」</a><span class="rows__value">9 月</span></li>
-          <li><a class="rows__name" href="https://www.bilibili.com/video/BV12j4R6PE36" rel="noopener">Cody・Lee「異星人と熱帯夜」</a><span class="rows__value">8 月</span></li>
-          <li><a class="rows__name" href="https://www.bilibili.com/video/BV13Pu36kEoV" rel="noopener">クリープハイプ「憂、燦々」</a><span class="rows__value">8 月</span></li>
-        </ul>
-        <ul class="rows span-6">
-          <li><a class="rows__name" href="https://www.bilibili.com/video/BV1GC3G6QEMs" rel="noopener">indigo la End「チューリップ」</a><span class="rows__value">7 月</span></li>
-          <li><a class="rows__name" href="https://www.bilibili.com/video/BV1ew7M6REp6" rel="noopener">Yuck「Shook Down」</a><span class="rows__value">6 月</span></li>
-          <li><a class="rows__name" href="https://www.bilibili.com/video/BV19eE96WE8k" rel="noopener">advantage Lucy「So」</a><span class="rows__value">6 月</span></li>
-          <li><a class="rows__name" href="https://www.bilibili.com/video/BV1xz7X6MEfB" rel="noopener">陳綺貞〈躺在你的衣櫃〉</a><span class="rows__value">6 月</span></li>
-          <li><a class="rows__name" href="https://www.bilibili.com/video/BV1TJGR6AEUV" rel="noopener">きのこ帝国「スクールフィクション」</a><span class="rows__value">5 月</span></li>
-          <li><a class="rows__name" href="https://www.bilibili.com/video/BV1SVLE6gEzR" rel="noopener">tricot「potage」</a><span class="rows__value">5 月</span></li>
-          <li><a class="rows__name" href="https://www.bilibili.com/video/BV1Us5j6cEuv" rel="noopener">SUPERCAR「333」</a><span class="rows__value">5 月</span></li>
-          <li><a class="rows__name" href="https://www.bilibili.com/video/BV15TRBBeErg" rel="noopener">Blume popo「笑う月」</a><span class="rows__value">5 月</span></li>
-        </ul>
-      </div>
+        <div class="setlist__year">
+          <h3>2026<small>24 支</small></h3>
+          <ol class="rows setlist" style="--rows: 12">
+            <li><span class="setlist__no">42</span><a class="rows__name" href="https://www.bilibili.com/video/BV1EXkazLEHP" rel="noopener">hyukoh「WI ING WI ING」</a><span class="rows__value">12.05</span></li>
+            <li><span class="setlist__no">41</span><a class="rows__name" href="https://www.bilibili.com/video/BV1Bjk1z7Ehh" rel="noopener">Heavenstamp「Hype」</a><span class="rows__value">12.04</span></li>
+            <li><span class="setlist__no">40</span><a class="rows__name" href="https://www.bilibili.com/video/BV1i84z6gE9x" rel="noopener">揺れるは幽霊「echoes of fading girl」</a><span class="rows__value">11.06</span></li>
+            <li><span class="setlist__no">39</span><a class="rows__name" href="https://www.bilibili.com/video/BV1fZn86qEJE" rel="noopener">Blur「Best Days」</a><span class="rows__value">10.23</span></li>
+            <li><span class="setlist__no">38</span><a class="rows__name" href="https://www.bilibili.com/video/BV1iFpu6CEDq" rel="noopener">indigo la End「抱きしめて」</a><span class="rows__value">10.07</span></li>
+            <li><span class="setlist__no">37</span><a class="rows__name" href="https://www.bilibili.com/video/BV1DEbT65Eu6" rel="noopener">RADWIMPS「そっけない」</a><span class="rows__value">09.08</span></li>
+            <li><span class="setlist__no">36</span><a class="rows__name" href="https://www.bilibili.com/video/BV12j4R6PE36" rel="noopener">Cody・Lee「異星人と熱帯夜」</a><span class="rows__value">08.27</span></li>
+            <li><span class="setlist__no">35</span><a class="rows__name" href="https://www.bilibili.com/video/BV13Pu36kEoV" rel="noopener">クリープハイプ「憂、燦々」</a><span class="rows__value">08.08</span></li>
+            <li><span class="setlist__no">34</span><a class="rows__name" href="https://www.bilibili.com/video/BV1GC3G6QEMs" rel="noopener">indigo la End「チューリップ」</a><span class="rows__value">07.25</span></li>
+            <li><span class="setlist__no">33</span><a class="rows__name" href="https://www.bilibili.com/video/BV1ew7M6REp6" rel="noopener">Yuck「Shook Down」</a><span class="rows__value">06.22</span></li>
+            <li><span class="setlist__no">32</span><a class="rows__name" href="https://www.bilibili.com/video/BV19eE96WE8k" rel="noopener">advantage Lucy「So」</a><span class="rows__value">06.10</span></li>
+            <li><span class="setlist__no">31</span><a class="rows__name" href="https://www.bilibili.com/video/BV1xz7X6MEfB" rel="noopener">陳綺貞〈躺在你的衣櫃〉<small>女生编制</small></a><span class="rows__value">06.03</span></li>
+            <li><span class="setlist__no">30</span><a class="rows__name" href="https://www.bilibili.com/video/BV1TJGR6AEUV" rel="noopener">きのこ帝国「スクールフィクション」</a><span class="rows__value">05.25</span></li>
+            <li><span class="setlist__no">29</span><a class="rows__name" href="https://www.bilibili.com/video/BV1SVLE6gEzR" rel="noopener">tricot「potage」</a><span class="rows__value">05.17</span></li>
+            <li><span class="setlist__no">28</span><a class="rows__name" href="https://www.bilibili.com/video/BV1Us5j6cEuv" rel="noopener">SUPERCAR「333」</a><span class="rows__value">05.10</span></li>
+            <li><span class="setlist__no">27</span><a class="rows__name" href="https://www.bilibili.com/video/BV15TRBBeErg" rel="noopener">Blume popo「笑う月」</a><span class="rows__value">05.05</span></li>
+            <li><span class="setlist__no">26</span><a class="rows__name" href="https://www.bilibili.com/video/BV1zC9eB8E4N" rel="noopener">東京事変「落日」<small>加了长笛</small></a><span class="rows__value">04.30</span></li>
+            <li><span class="setlist__no">25</span><a class="rows__name" href="https://www.bilibili.com/video/BV1yXokBKEFw" rel="noopener">鼠来宝朋克 jam《ZMZ，你tomato》</a><span class="rows__value">04.27</span></li>
+            <li><span class="setlist__no">24</span><a class="rows__name" href="https://www.bilibili.com/video/BV1kuckzgEYv" rel="noopener">相対性理論「ムーンライト銀河」</a><span class="rows__value">03.12</span></li>
+            <li><span class="setlist__no">23</span><a class="rows__name" href="https://www.bilibili.com/video/BV1CXP9znEaw" rel="noopener">相対性理論「(恋は) 百年戦争」</a><span class="rows__value">03.09</span></li>
+            <li><span class="setlist__no">22</span><a class="rows__name" href="https://www.bilibili.com/video/BV1uvNGz1EPH" rel="noopener">Lamp「明日になれば僕は」</a><span class="rows__value">03.08</span></li>
+            <li><span class="setlist__no">21</span><a class="rows__name" href="https://www.bilibili.com/video/BV1xMf3BXEke" rel="noopener">菅田将暉「さよならエレジー」</a><span class="rows__value">02.20</span></li>
+            <li><span class="setlist__no">20</span><a class="rows__name" href="https://www.bilibili.com/video/BV18xFuz4Ey6" rel="noopener">椅子樂團〈洋子、洋子〉</a><span class="rows__value">02.03</span></li>
+            <li><span class="setlist__no">19</span><a class="rows__name" href="https://www.bilibili.com/video/BV1YSrhByE5F" rel="noopener">モーモールルギャバン「コンタクト」</a><span class="rows__value">01.12</span></li>
+          </ol>
+        </div>
+        <div class="setlist__year">
+          <h3>2025<small>17 支</small></h3>
+          <ol class="rows setlist" style="--rows: 9">
+            <li><span class="setlist__no">18</span><a class="rows__name" href="https://www.bilibili.com/video/BV19cBMBMEtr" rel="noopener">back number<small>和野生小叔合演</small></a><span class="rows__value">12.23</span></li>
+            <li><span class="setlist__no">17</span><a class="rows__name" href="https://www.bilibili.com/video/BV1WkqWBaEs2" rel="noopener">橙子头套给你薅一地</a><span class="rows__value">12.15</span></li>
+            <li><span class="setlist__no">16</span><a class="rows__name" href="https://www.bilibili.com/video/BV17c2nBKEBQ" rel="noopener">椎名林檎「眩暈」</a><span class="rows__value">12.06</span></li>
+            <li><span class="setlist__no">15</span><a class="rows__name" href="https://www.bilibili.com/video/BV198CdBHE4v" rel="noopener">クリープハイプ「ABCDC」</a><span class="rows__value">11.16</span></li>
+            <li><span class="setlist__no">14</span><a class="rows__name" href="https://www.bilibili.com/video/BV1b9CXBuEVU" rel="noopener">きのこ帝国「スカルプチャー」</a><span class="rows__value">11.16</span></li>
+            <li><span class="setlist__no">13</span><a class="rows__name" href="https://www.bilibili.com/video/BV1YZ1tBjEF8" rel="noopener">「飛べない翼」<small>《关于莉莉周的一切》</small></a><span class="rows__value">11.06</span></li>
+            <li><span class="setlist__no">12</span><a class="rows__name" href="https://www.bilibili.com/video/BV1Xo4Mz8E5J" rel="noopener">Jannabi「致犹豫的恋人们」</a><span class="rows__value">10.12</span></li>
+            <li><span class="setlist__no">11</span><a class="rows__name" href="https://www.bilibili.com/video/BV1Vhn1zHEEv" rel="noopener">Green Day「Wake Me Up When September Ends」</a><span class="rows__value">09.30</span></li>
+            <li><span class="setlist__no">10</span><a class="rows__name" href="https://www.bilibili.com/video/BV1vrpRzpEhu" rel="noopener">きのこ帝国「夏の夜の街」</a><span class="rows__value">09.20</span></li>
+            <li><span class="setlist__no">09</span><a class="rows__name" href="https://www.bilibili.com/video/BV1Q2WLzzEJz" rel="noopener">優里「ドライフラワー」</a><span class="rows__value">09.20</span></li>
+            <li><span class="setlist__no">08</span><a class="rows__name" href="https://www.bilibili.com/video/BV1H1pMzPETY" rel="noopener">indigo la End「夜の恋は」</a><span class="rows__value">09.15</span></li>
+            <li><span class="setlist__no">07</span><a class="rows__name" href="https://www.bilibili.com/video/BV1TApAztE5n" rel="noopener">東京事変「化粧直し」</a><span class="rows__value">09.14</span></li>
+            <li><span class="setlist__no">06</span><a class="rows__name" href="https://www.bilibili.com/video/BV1tmH9ziEpx" rel="noopener">DADARAY「場末」</a><span class="rows__value">09.10</span></li>
+            <li><span class="setlist__no">05</span><a class="rows__name" href="https://www.bilibili.com/video/BV1HK8kz5ETS" rel="noopener">yogee new waves「climax night」</a><span class="rows__value">07.31</span></li>
+            <li><span class="setlist__no">04</span><a class="rows__name" href="https://www.bilibili.com/video/BV1vdVqz2Eq3" rel="noopener">indigo la End「夏夜のマジック」<small>全编制</small></a><span class="rows__value">05.05</span></li>
+            <li><span class="setlist__no">03</span><a class="rows__name" href="https://www.bilibili.com/video/BV1nKXYYYEhE" rel="noopener">クリープハイプ「おやすみ泣き声、さよなら歌姫」</a><span class="rows__value">03.23</span></li>
+            <li><span class="setlist__no">02</span><a class="rows__name" href="https://www.bilibili.com/video/BV1GqX8YyE6c" rel="noopener">indigo la End「雫に恋して」</a><span class="rows__value">03.23</span></li>
+          </ol>
+        </div>
+        <div class="setlist__year">
+          <h3>2024<small>1 支</small></h3>
+          <ol class="rows setlist" style="--rows: 1">
+            <li><span class="setlist__no">01</span><a class="rows__name" href="https://www.bilibili.com/video/BV1UD421G7XG" rel="noopener">indigo la End「夜の恋は」<small>第一支</small></a><span class="rows__value">05.22</span></li>
+          </ol>
+        </div>
     </div>
   </section>
 
-  <section class="section ground-surface" id="players" aria-labelledby="players-h">
+  <section class="section ground-surface photo-first" id="players" aria-labelledby="players-h">
     <div class="wrap grid grid--top">
       <figure class="develop span-6"><img src="img/bass.jpg" alt="贝斯手的手和琴颈" width="520" height="520" loading="lazy" data-source="client" data-subject="排练中的贝斯手"></figure>
       <div class="span-5 start-8">
@@ -233,6 +209,20 @@ img[data-source="client"] { filter: grayscale(1) contrast(1.18) brightness(1.02)
           <li><span class="rows__name">鼓<small>越马越牛逼、点夏枯</small></span><span class="rows__value">2 位</span></li>
           <li><span class="rows__name">键盘<small>金砖K</small></span><span class="rows__value">1 位</span></li>
         </ul>
+        <p class="btn-row"><a class="btn btn--secondary" href="recruit.html">想一起演？看看招募</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section guestbook" id="guestbook" aria-labelledby="guestbook-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="guestbook-h">留言板</h2>
+        <p>听完想说点什么、想点歌、想约合作，都可以写在这里。填个昵称就能留言，不用登录。</p>
+      </div>
+      <div class="guestbook__body">
+        <p class="guestbook__note" id="guestbook-note">留言板还在搭，开放后这里就能留言。等不及的话，先去 <a href="https://space.bilibili.com/7724761" rel="noopener">B 站视频评论区</a>说吧。</p>
+        <div id="tcomment"></div>
       </div>
     </div>
   </section>
@@ -253,8 +243,15 @@ img[data-source="client"] { filter: grayscale(1) contrast(1.18) brightness(1.02)
           <a class="nav__logo" href="#top">鹿茸猫鸡</a>
           <p class="footer__lede">翻唱日本邦摇的乐队，视频都在 B 站。</p>
         </div>
-        <div class="span-2 start-9 footer__col"><h3>翻唱</h3><ul><li><a href="#picks">播放最多</a></li><li><a href="#songs">最近曲目</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>乐队</h3><ul><li><a href="#players">乐手</a></li><li><a href="https://space.bilibili.com/7724761" rel="noopener">B 站主页</a></li></ul></div>
+        <div class="span-2 start-7 footer__col"><h3>翻唱</h3><ul><li><a href="#picks">播放最多</a></li><li><a href="#songs">全部曲目</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>乐队</h3><ul><li><a href="#players">乐手</a></li><li><a href="recruit.html">招募乐手</a></li><li><a href="#guestbook">留言板</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>关注我们</h3><ul class="social">
+          <li><a href="https://space.bilibili.com/7724761" rel="noopener">哔哩哔哩</a></li>
+          <!-- 占位：账号开通后把 span 换成 <a href="主页链接" rel="noopener"> -->
+          <li><span class="social__soon">微信视频号<small>即将开通</small></span></li>
+          <li><span class="social__soon">小红书<small>即将开通</small></span></li>
+          <li><span class="social__soon">抖音<small>即将开通</small></span></li>
+        </ul></div>
       </div>
       <div class="footer__legal">
         <span>&copy; 2026 鹿茸猫鸡</span>
@@ -266,5 +263,22 @@ img[data-source="client"] { filter: grayscale(1) contrast(1.18) brightness(1.02)
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
+<script>
+  // Twikoo guestbook. After deploying the backend, put the CloudBase envId or the Vercel URL here.
+  const TWIKOO_ENV_ID = '';
+  if (TWIKOO_ENV_ID) {
+    const note = document.getElementById('guestbook-note');
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/twikoo@2.0.20/dist/twikoo.min.js';
+    s.onload = () => {
+      // Promise.resolve: works whether init returns a promise or not
+      Promise.resolve(twikoo.init({ envId: TWIKOO_ENV_ID, el: '#tcomment', lang: 'zh-CN' }))
+        .then(() => note.remove())
+        .catch((err) => { console.error('Twikoo init failed', err); note.textContent = '留言板暂时连不上，请稍后再试。'; });
+    };
+    s.onerror = () => { note.textContent = '留言板加载失败，请检查网络后刷新。'; };
+    document.body.append(s);
+  }
+</script>
 </body>
 </html>

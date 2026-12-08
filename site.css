@@ -1,0 +1,94 @@
+/* 鹿茸猫鸡 site styles, shared by index.html and recruit.html; loaded after the assets/ kit */
+
+:root {
+  /* gig-flyer direction: photocopied newsprint, ink, one vermilion seal */
+  --p-bg: #eee8dc; --p-surface: #e3dbca; --p-ink: #1b1915; --p-muted: #625b4f;
+  --p-accent: #b8402a; --p-accent-ink: #f6f1e7; --p-action: #1b1915; --p-action-ink: #eee8dc;
+  --p-inv-bg: #1b1915; --p-inv-surface: #24211c; --p-inv-ink: #eee8dc; --p-inv-muted: #a59d8e;
+  --p-inv-accent: #d0583f; --p-inv-accent-ink: #1b1915; --p-inv-action: #eee8dc; --p-inv-action-ink: #1b1915;
+  /* Noto SC families carry Chinese, kana and Latin, so song titles need no extra face */
+  --font-display: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --font-text: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --display-weight: 700;
+  /* CJK sits on a fixed em grid: no negative tracking on Chinese headlines */
+  --display-tracking: 0;
+  --display-tracking-xl: 0;
+}
+/* CJK display needs 1.3+ leading; the kit's Latin 1.02-1.04 makes Chinese lines collide */
+h1, h2, h3, .hero h1 { line-height: 1.3; }
+.hero h1 .nb { display: inline-block; white-space: nowrap; }   /* break between phrases, never inside 日本邦摇 */
+
+/* newsprint grain over the whole page */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; opacity: .35; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* the low-res cover crops read as photocopies; colour comes back on hover */
+img[data-source="client"] { filter: grayscale(1) contrast(1.18) brightness(1.02); mix-blend-mode: multiply; transition: filter .45s cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) { figure:hover > img[data-source="client"], .hero__media:hover > img[data-source="client"] { filter: none; } }
+@media (prefers-reduced-motion: reduce) { img[data-source="client"] { transition: none; } }
+
+/* the logo mark becomes a hand-pressed seal */
+.nav__logo { font-weight: 700; }
+.mark.mark--initial { transform: rotate(-6deg); font-weight: 700; }
+
+/* the section's one photograph on the split's right column */
+.develop { margin: 0; border-radius: var(--r-lg); overflow: hidden; height: min(560px, var(--ly-fit)); }
+.develop > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 1023px) { .develop { height: auto; aspect-ratio: 4 / 3; margin-top: var(--s-7); } }
+.rows__name small { margin-left: var(--s-3); }
+#picks .rows__name small { white-space: nowrap; }   /* keep "2025 年 11 月" on one line */
+@media (max-width: 1023px) { .photo-first .develop { margin: 0 0 var(--s-7); } }
+@media (max-width: 639px) { .photo-first .develop { aspect-ratio: 16 / 9; } #picks .develop { aspect-ratio: 12 / 5; margin-top: var(--s-5); } }
+@media (min-width: 640px) and (max-width: 1023px) {
+  #picks .wrap.grid, .photo-first .wrap.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #picks .wrap.grid > *, .photo-first .wrap.grid > * { grid-column: auto; }
+  #picks .develop, .photo-first .develop { height: auto; aspect-ratio: auto; margin-top: 0; }
+}
+
+/* first listen: the most-played cover, playable right here */
+/* width capped by the screen height left under the heading (~170px), so the 16:9 player fits the one-screen section */
+.listen__frame { position: relative; aspect-ratio: 16 / 9; width: min(100%, calc((var(--ly-fit) - 170px) * 16 / 9)); background: var(--surface); }
+.listen__frame > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.listen .section-head { margin-bottom: var(--s-6); }
+
+/* setlist: every cover, grouped by year, numbered by upload order, two columns that fill top to bottom.
+   The kit fixes each section at one screen from 1280px up; 42 rows need ~3, and the guestbook grows with
+   every message, so these two grow with their content instead of running into the next section */
+main > :is(#songs, #guestbook) { height: auto; min-height: 100svh; }
+.setlist__year + .setlist__year { margin-top: var(--s-8); }
+.setlist__year > h3 { display: flex; align-items: baseline; gap: var(--s-3); padding-bottom: var(--s-3); margin-bottom: var(--s-2); border-bottom: 2px solid var(--ink); font-size: var(--t-h3); }
+.setlist__year > h3 small { font: 400 var(--t-small)/1 var(--font-text); color: var(--muted); }
+.setlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; column-gap: var(--s-7); }
+.setlist > li, .setlist > li:first-child { grid-template-columns: 2.2em minmax(0, 1fr) auto; padding-block: var(--s-3); align-items: baseline; }
+.setlist__no { color: var(--muted); font-variant-numeric: tabular-nums; font-size: var(--t-small); }
+.setlist .rows__value { grid-column: 3; color: var(--muted); font-size: var(--t-small); }
+@media (max-width: 767px) {
+  .setlist { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
+  .setlist > li, .setlist > li:first-child { padding-block: 2px; align-items: center; }   /* the 44px link already gives the height */
+  .setlist .rows__name { display: inline-flex; align-items: center; flex-wrap: wrap; min-height: 44px; }   /* 44px tap target */
+}
+
+/* guestbook: Twikoo renders into #tcomment once a backend is configured */
+.guestbook .section-head { margin-bottom: var(--s-6); }
+.guestbook__body { max-width: 760px; }
+.guestbook__note { padding: var(--s-6); border: 1px dashed color-mix(in oklab, var(--ink) 35%, transparent); color: var(--muted); }
+.guestbook__note a { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+
+/* social: B 站 is live, the rest are placeholders until the accounts exist */
+.social { display: grid; gap: var(--s-2); }
+.social__soon { color: var(--muted); }
+.social__soon small { display: block; font-size: var(--t-label); letter-spacing: .02em; }   /* own line: footer columns are narrow */
+
+/* recruit page */
+.steps { counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-7); }
+.steps > li { counter-increment: step; border-top: 2px solid var(--ink); padding-top: var(--s-4); }
+.steps > li::before { content: counter(step, decimal-leading-zero); display: block; margin-bottom: var(--s-3); font: 700 var(--t-h3)/1 var(--font-display); color: var(--accent); }
+.steps h3 { font-size: var(--t-card); margin-bottom: var(--s-2); }
+.steps p { color: var(--muted); }
+@media (max-width: 767px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+.wechat { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-7); }
+.wechat__qr { width: 180px; aspect-ratio: 1; display: grid; place-items: center; text-align: center; padding: var(--s-4);
+  border: 1px dashed color-mix(in oklab, var(--ink) 35%, transparent); color: var(--muted); font-size: var(--t-small); }
+.wechat__id { font: 700 var(--t-h3)/1.3 var(--font-display); }
