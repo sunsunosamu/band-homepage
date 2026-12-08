@@ -7,7 +7,7 @@
 - `site.css`：两个页面共用的样式（配色、字体、曲目单、留言板、招募）
 - `vinyl.css`、`vinyl.js`：首页的拟真唱机（唱片、转盘、唱臂和播放）
 - `fonts/`：自托管的 Noto Serif SC / Noto Sans SC，只含站上用到的字（由 `scripts/subset_fonts.py` 生成）
-- `scripts/`：生成字体子集的脚本
+- `scripts/`：生成字体子集（`subset_fonts.py`）和 AVIF 照片（`make_avif.py`）的脚本
 - `img/`：从 B 站封面裁出的不露脸局部照（672×378 / 1080p 小图，待换原图）
 - `assets/`：design-taste-frontend skill 的样式与脚本套件
 - `data/鹿茸猫鸡-B站资料包.zip`：B 站资料包（视频列表、播放数据、成员、封面）
@@ -32,6 +32,10 @@
 3. `python scripts/subset_fonts.py <NotoSerifSC[wght].ttf> <NotoSansSC[wght].ttf>`，它会重写 `fonts/` 里的 woff2 和 `fonts.css`，并打印每个字重缺了哪些字
 
 字体是 SIL Open Font License 1.1，可以自由托管，协议原文在 `fonts/OFL-*.txt`（随字体一起分发，别删）。
+
+## 照片
+
+`img/` 里每张照片有 JPEG 和 AVIF 两份，页面用 `<picture>` 先给 AVIF（小一半以上），不支持的旧浏览器自动用 JPEG。换照片或加照片后跑一次 `python scripts/make_avif.py`（需要支持 AVIF 的 Pillow），再像现有照片那样在 `<img>` 外面包一层 `<picture><source srcset="img/名字.avif" type="image/avif">…</picture>`。例外：套件有些样式要求 `<img>` 是直接子元素，包了 `<picture>` 会变形，这些位置只用 JPEG——“播放最多”旁边的渐显照片（`data-moment="picture-develops"`），和导航下拉里的三张卡片图（`.panel > .frame__img`）。所以 `guitars.jpg`、`hero-mic.jpg` 没有 AVIF。
 
 ## 待填的占位
 
