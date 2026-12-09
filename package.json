@@ -1,0 +1,6 @@
+{
+  "name": "lurongmaoji-band-site",
+  "private": true,
+  "type": "module",
+  "description": "Static site + edge-functions/ for EdgeOne Makers. No build step."
+}
