@@ -84,7 +84,117 @@ main > :is(#songs, #guestbook) { height: auto; min-height: 100svh; }
 
 /* guestbook: Twikoo renders into #tcomment once a backend is configured */
 .guestbook .section-head { margin-bottom: var(--s-6); }
-.guestbook__body { max-width: 760px; }
+.guestbook__body { max-width: none; }
+
+/* Twikoo as sticky notes: the form is a lined pad, every message a taped note on the flyer wall.
+   #guestbook in each selector outranks Twikoo's own injected .twikoo rules */
+#guestbook .twikoo {
+  --note-ink: #2a2418; --note-line: rgb(80 60 20 / .16);
+  --note-y: #f3df8c; --note-p: #f1c6b3; --note-b: #c8dbd6; --note-g: #dde2a9;
+  color: var(--note-ink); font: 400 var(--t-body)/1.6 var(--font-text);
+}
+#guestbook .twikoo :is(.tk-avatar, .tk-extras, .tk-turnstile-container) { display: none; }
+#guestbook .twikoo svg { fill: currentColor; }
+#guestbook .el-loading-mask { background: transparent; }
+
+/* the pad: a stack of sheets glued at the top */
+#guestbook .tk-submit {
+  position: relative; margin: 0 0 var(--s-8); padding: var(--s-6) var(--s-5) var(--s-4);
+  background: linear-gradient(to bottom, rgb(0 0 0 / .07) 0 10px, transparent 10px), var(--note-y);
+  box-shadow: 0 1px 0 #e4cf78, 0 3px 0 var(--note-y), 0 4px 0 #dcc671, 0 6px 0 var(--note-y), 0 7px 0 #d4bd68,
+    0 18px 28px -14px rgb(40 30 10 / .45);
+}
+#guestbook .tk-submit .tk-row { gap: 0; }
+#guestbook .tk-submit .tk-col { margin: 0; }
+#guestbook .tk-meta-input { gap: var(--s-4); margin-bottom: var(--s-3); }
+#guestbook .tk-meta-input .el-input { margin: 0; }
+#guestbook .el-input-group__prepend { padding: 0 var(--s-2) 0 0; border: 0; background: none; color: var(--note-ink); font-size: var(--t-small); }
+#guestbook :is(.el-input__inner, .el-textarea__inner) {
+  border: 0; border-radius: 0; background-color: transparent; color: var(--note-ink); font: inherit; box-shadow: none;
+}
+#guestbook .el-input__inner { border-bottom: 1px solid var(--note-line); padding: 0 2px; }
+#guestbook .el-input__inner::placeholder, #guestbook .el-textarea__inner::placeholder { color: rgb(42 36 24 / .45); }
+/* ruled paper: the lines scroll with the text */
+#guestbook .el-textarea__inner {
+  min-height: calc(28px * 5) !important; padding: 0 2px; line-height: 28px; resize: vertical;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 27px, var(--note-line) 27px 28px); background-attachment: local;
+}
+#guestbook .el-input__count { background: none; color: rgb(42 36 24 / .5); }
+#guestbook :is(.el-input__inner, .el-textarea__inner):focus { outline: none; border-color: var(--note-ink); }
+#guestbook .tk-submit:focus-within { box-shadow: 0 1px 0 #e4cf78, 0 3px 0 var(--note-y), 0 4px 0 #dcc671, 0 6px 0 var(--note-y), 0 7px 0 #d4bd68,
+    0 18px 28px -14px rgb(40 30 10 / .45), 0 0 0 2px var(--p-accent); }
+#guestbook .tk-row.actions { margin: var(--s-3) 0 0; align-items: center; }
+#guestbook .tk-submit-action-icon, #guestbook .__markdown { color: var(--note-ink); opacity: .7; }
+#guestbook .el-button { border-radius: 2px; font: 500 var(--t-small)/1 var(--font-text); padding: 10px 16px; min-height: 36px; }
+#guestbook .el-button--default { border: 1px solid rgb(42 36 24 / .35); background: transparent; color: var(--note-ink); }
+#guestbook .el-button--primary, #guestbook .el-button--primary:is(:hover, :focus) { border: 0; background: var(--p-action); color: var(--p-action-ink); }
+#guestbook .el-button--primary.is-disabled { opacity: .35; }
+#guestbook .el-button:active:not(.is-disabled) { transform: translateY(1px); }
+#guestbook .OwO .OwO-body { background: #fbf6e6; border-color: var(--note-line); }
+
+/* the wall */
+/* stop short of the fixed tonearm (left edge: --vx + .4136 --vd, vinyl.css); the wrap is centred, so its
+   left edge sits at (100vw - 100%) / 2 */
+#guestbook :is(.tk-submit, .tk-comments-container) { max-width: min(var(--gb-max, 100%), calc(var(--vx) + var(--vd) * .4136 - (100vw - 100%) / 2 - 24px)); }
+#guestbook .tk-submit { --gb-max: 640px; }
+#guestbook .tk-comments-container {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--s-7) var(--s-6); align-items: start;
+}
+#guestbook .tk-comments-container > :not(.tk-comment) { grid-column: 1 / -1; }
+#guestbook .tk-comments-title { margin: 0; font: 700 var(--t-h3)/1.3 var(--font-display); color: var(--ink); }
+#guestbook .tk-comments-title .tk-icon { color: var(--ink); }
+#guestbook .tk-comments-container > .tk-comment {
+  --note: var(--note-y); --tilt: -1.4deg;
+  position: relative; margin: 0; padding: var(--s-6) var(--s-5) var(--s-5); min-height: 200px;
+  /* the lower half curls off the wall a little, so it catches a touch more shadow */
+  background: linear-gradient(to bottom, transparent 70%, rgb(0 0 0 / .05)), var(--note);
+  box-shadow: 0 1px 2px rgb(40 30 10 / .15), 0 14px 22px -12px rgb(40 30 10 / .5);
+  transform: rotate(var(--tilt));
+  transition: transform .25s cubic-bezier(0.23, 1, 0.32, 1), box-shadow .25s cubic-bezier(0.23, 1, 0.32, 1);
+}
+#guestbook .tk-comments-container > .tk-comment:nth-of-type(4n+2) { --note: var(--note-p); }
+#guestbook .tk-comments-container > .tk-comment:nth-of-type(4n+3) { --note: var(--note-b); }
+#guestbook .tk-comments-container > .tk-comment:nth-of-type(4n+4) { --note: var(--note-g); }
+#guestbook .tk-comments-container > .tk-comment:nth-of-type(5n+2) { --tilt: 1.1deg; }
+#guestbook .tk-comments-container > .tk-comment:nth-of-type(5n+3) { --tilt: -.5deg; }
+#guestbook .tk-comments-container > .tk-comment:nth-of-type(5n+4) { --tilt: 1.7deg; }
+#guestbook .tk-comments-container > .tk-comment:nth-of-type(5n+5) { --tilt: -.9deg; }
+/* a strip of masking tape across the top edge */
+#guestbook .tk-comments-container > .tk-comment::before {
+  content: ""; position: absolute; top: -11px; left: 50%; width: 88px; height: 24px;
+  background: rgb(238 232 220 / .62); box-shadow: 0 1px 2px rgb(40 30 10 / .12);
+  transform: translateX(-50%) rotate(calc(var(--tilt) * -2.5));
+}
+@media (hover: hover) {
+  #guestbook .tk-comments-container > .tk-comment:hover { transform: rotate(0) translateY(-3px); box-shadow: 0 2px 3px rgb(40 30 10 / .15), 0 22px 30px -14px rgb(40 30 10 / .55); }
+}
+#guestbook .tk-comment .tk-main { margin: 0; }
+#guestbook .tk-comment .tk-row { align-items: baseline; }
+#guestbook .tk-nick { color: var(--note-ink); font: 700 var(--t-card)/1.3 var(--font-display); }
+#guestbook .tk-nick-link { color: inherit; }
+#guestbook .tk-meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s-2); }
+#guestbook .tk-time { color: rgb(42 36 24 / .55); font-size: var(--t-label); white-space: nowrap; }
+#guestbook .tk-action { color: rgb(42 36 24 / .6); }
+#guestbook .tk-action-link, #guestbook .tk-action-icon, #guestbook .tk-comments-title .tk-icon { color: inherit; }
+#guestbook .tk-action-link:hover { color: var(--p-accent); }
+#guestbook .tk-replies:not(:has(.tk-comment)) { display: none; }
+#guestbook .tk-tag { border: 1px solid var(--p-accent); border-radius: 2px; background: none; color: var(--p-accent); }
+#guestbook .tk-content { margin-top: var(--s-3); font: 500 var(--t-body)/1.75 var(--font-display); color: var(--note-ink); word-break: normal; overflow-wrap: anywhere; }
+#guestbook .tk-content a { color: inherit; text-decoration: underline; }
+/* replies are written on the lower part of the same note */
+#guestbook .tk-replies { margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px dashed rgb(42 36 24 / .3); }
+#guestbook .tk-replies .tk-comment { margin: var(--s-3) 0 0; padding: 0; }
+#guestbook .tk-replies .tk-nick { font-size: var(--t-small); }
+#guestbook .tk-replies .tk-content { font-size: var(--t-small); }
+#guestbook :is(.tk-expand, .tk-footer) { color: var(--muted); }
+#guestbook .tk-footer { text-align: left; }
+@media (max-width: 639px) {
+  #guestbook .tk-meta-input { flex-direction: column; gap: var(--s-2); }
+  #guestbook .tk-comments-container > .tk-comment { --tilt: 0deg !important; min-height: 0; }
+  #guestbook .tk-comments-container > .tk-comment:nth-of-type(odd) { transform: rotate(-.8deg); }
+  #guestbook .tk-comments-container > .tk-comment:nth-of-type(even) { transform: rotate(.8deg); }
+}
+@media (prefers-reduced-motion: reduce) { #guestbook .tk-comments-container > .tk-comment { transition: none; } }
 .guestbook__note { padding: var(--s-6); border: 1px dashed color-mix(in oklab, var(--ink) 35%, transparent); color: var(--muted); }
 .guestbook__note a { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
 
