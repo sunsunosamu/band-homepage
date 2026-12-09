@@ -225,7 +225,7 @@
         <p>听完想说点什么、想点歌、想约合作，都可以写在这里。填个昵称就能留言，不用登录。</p>
       </div>
       <div class="guestbook__body">
-        <p class="guestbook__note" id="guestbook-note">留言板还在搭，开放后这里就能留言。等不及的话，先去 <a href="https://space.bilibili.com/7724761" rel="noopener">B 站视频评论区</a>说吧。</p>
+        <p class="guestbook__note" id="guestbook-note">留言板加载中……</p>
         <div id="tcomment"></div>
       </div>
     </div>
@@ -381,15 +381,16 @@
     player.focus();
   }, { once: true });
 
-  // Twikoo guestbook. After deploying the backend, put the CloudBase envId or the Vercel URL here.
-  const TWIKOO_ENV_ID = '';
+  // Twikoo guestbook: backend is the lurongmaoji-comments Worker (twikoo-cloudflare 1.6.44, D1).
+  // The frontend is self-hosted at the same version; bump both together.
+  const TWIKOO_ENV_ID = 'https://comments.dazaiosamu.me';
   if (TWIKOO_ENV_ID) {
     const note = document.getElementById('guestbook-note');
     const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/twikoo@2.0.20/dist/twikoo.min.js';
+    s.src = 'vendor/twikoo/twikoo.min.js';
     s.onload = () => {
-      // Promise.resolve: works whether init returns a promise or not
-      Promise.resolve(twikoo.init({ envId: TWIKOO_ENV_ID, el: '#tcomment', lang: 'zh-CN' }))
+      // Fixed path: one guestbook whether the page is reached as /, /index.html or with a query
+      Promise.resolve(twikoo.init({ envId: TWIKOO_ENV_ID, el: '#tcomment', lang: 'zh-CN', path: '/guestbook' }))
         .then(() => note.remove())
         .catch((err) => { console.error('Twikoo init failed', err); note.textContent = '留言板暂时连不上，请稍后再试。'; });
     };

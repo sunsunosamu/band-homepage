@@ -37,8 +37,15 @@
 
 `img/` 里每张照片有 JPEG 和 AVIF 两份，页面用 `<picture>` 先给 AVIF（小一半以上），不支持的旧浏览器自动用 JPEG。换照片或加照片后跑一次 `python scripts/make_avif.py`（需要支持 AVIF 的 Pillow），再像现有照片那样在 `<img>` 外面包一层 `<picture><source srcset="img/名字.avif" type="image/avif">…</picture>`。例外：套件有些样式要求 `<img>` 是直接子元素，包了 `<picture>` 会变形，这些位置只用 JPEG——“播放最多”旁边的渐显照片（`data-moment="picture-develops"`），和导航下拉里的三张卡片图（`.panel > .frame__img`）。所以 `guitars.jpg`、`hero-mic.jpg` 没有 AVIF。
 
+## 留言板
+
+首页「留言板」用 [Twikoo](https://twikoo.js.org) 1.6.44，嵌在页面里，填昵称就能留言（邮箱、网址选填，不能传图）。
+
+- **后端**：Cloudflare Worker `lurongmaoji-comments`（[twikoo-cloudflare](https://github.com/twikoojs/twikoo-cloudflare)），留言存在 D1 数据库 `lurongmaoji-comments`（亚太区）。接口地址 `https://comments.dazaiosamu.me`；不用 `workers.dev`，那个域名国内打不开。后端代码在本机 `~/Documents/lurongmaoji-comments`，不在这个仓库里；改完在那里跑 `npx wrangler deploy --minify`。
+- **前端**：`vendor/twikoo/twikoo.min.js`（自托管，jsDelivr 国内不稳），`index.html` 底部的 `TWIKOO_ENV_ID` 指向上面的接口。前后端版本要一起升。
+- **管理**：点留言框右下角的齿轮进管理面板，第一次进去要设管理员密码。在那里可以删留言、开邮件通知（只支持 SendGrid / MailChannels）。已经设好的配置：只有昵称必填、不显示图片上传、只允许 `band.dazaiosamu.me` 调用接口。
+
 ## 待填的占位
 
-- **留言板（Twikoo）**：按 [Twikoo 后端文档](https://twikoo.js.org/backend.html) 在腾讯云 CloudBase 或 Vercel 部署后端，把环境 id（或 Vercel 地址）填进 `index.html` 底部的 `TWIKOO_ENV_ID`。没填之前留言板显示“还在搭”。
 - **社媒矩阵**：两个页面页脚的微信视频号、小红书、抖音现在是“即将开通”，账号开通后把对应的 `<span>` 换成链接。
 - **新翻唱**：曲目单是从资料包生成后写进 `index.html` 的，以后发新视频，在 `#songs` 对应年份的列表最前面加一行，编号接着往上数；同时把那个 `<ol>` 上的 `--rows` 改成该年支数除以 2 向上取整（两栏排版靠它分栏），标题里的支数也一起改。
