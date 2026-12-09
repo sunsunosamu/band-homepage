@@ -7,8 +7,7 @@
 - `site.css`：两个页面共用的样式（配色、字体、曲目单、留言板、招募）
 - `vinyl.css`、`vinyl.js`：首页的拟真唱机（唱片、转盘、唱臂和播放）
 - `fonts/`：自托管的 Noto Serif SC / Noto Sans SC，只含站上用到的字（由 `scripts/subset_fonts.py` 生成）
-- `scripts/`：生成字体子集（`subset_fonts.py`）和 AVIF 照片（`make_avif.py`）的脚本，留言板本地调试（`dev_server.mjs`）和接口测试（`test_guestbook.mjs`）
-- `edge-functions/`、`guestbook.js`：留言板（见下文）
+- `scripts/`：生成字体子集（`subset_fonts.py`）和 AVIF 照片（`make_avif.py`）的脚本
 - `img/`：从 B 站封面裁出的不露脸局部照（672×378 / 1080p 小图，待换原图）
 - `assets/`：design-taste-frontend skill 套件里两个页面实际用到的 16 个文件（布局、动效、导航卡片、“播放最多”旁的渐显照片）。其余没用到的组件、特效、背景已删掉；以后要用套件的其他效果（`data-ui`、`data-ground`、`data-glow` 或别的 `data-moment`），从 skill 里把对应目录拷回来，或在提交 `70a07be` 里找
 - `data/鹿茸猫鸡-B站资料包.zip`：B 站资料包（视频列表、播放数据、成员、封面）
@@ -40,15 +39,11 @@
 
 ## 留言板
 
-首页「留言板」是自己写的，没有用第三方评论系统：填昵称就能留言，留言显示成墙上的便利贴。
+首页「留言板」用 [Twikoo](https://twikoo.js.org) 1.6.44，嵌在页面里，填昵称就能留言（邮箱、网址选填，不能传图）。
 
-- **后端**：`edge-functions/api/guestbook.js`，部署在 EdgeOne Makers（Pages）上，地址 `/api/guestbook`，和网站同一个域名。留言存在 KV 命名空间里，项目里的绑定变量名必须叫 `guestbook_kv`。
-- **环境变量**（在 EdgeOne 控制台的项目设置里配）：`ADMIN_TOKEN` 是乐队的管理口令；`IP_SALT` 填一串随机字符，用来给访客 IP 打散列，库里不存原始 IP。
-- **前端**：`guestbook.js` 加上 `site.css` 里的 `.gb-*` 样式。留言一律按纯文本显示。
-- **防刷**：昵称最多 20 字，留言最多 500 字；同一 IP 每分钟最多 3 条；表单里有一个真人看不见的蜜罐输入框。
-- **管理**：打开 `https://band.dazaiosamu.me/#admin`，输入管理口令，每张便利贴下面会出现「回复」和「删除」。回复以「鹿茸猫鸡」的名义写在同一张便利贴的下半截。
-- **注意**：KV 是最终一致的，别的地区的访客最多晚 60 秒才看到新留言。
-- **本地调试**：`ADMIN_TOKEN=test node scripts/dev_server.mjs`，然后打开 http://127.0.0.1:8931 。KV 用内存模拟，停掉就清空。接口测试：`node scripts/test_guestbook.mjs`。
+- **后端**：Cloudflare Worker `lurongmaoji-comments`（[twikoo-cloudflare](https://github.com/twikoojs/twikoo-cloudflare)），留言存在 D1 数据库 `lurongmaoji-comments`（亚太区）。接口地址 `https://comments.dazaiosamu.me`；不用 `workers.dev`，那个域名国内打不开。后端代码在本机 `~/Documents/lurongmaoji-comments`，不在这个仓库里；改完在那里跑 `npx wrangler deploy --minify`。
+- **前端**：`vendor/twikoo/twikoo.min.js`（自托管，jsDelivr 国内不稳），`index.html` 底部的 `TWIKOO_ENV_ID` 指向上面的接口。前后端版本要一起升。
+- **管理**：点留言框右下角的齿轮进管理面板，第一次进去要设管理员密码。在那里可以删留言、开邮件通知（只支持 SendGrid / MailChannels）。已经设好的配置：只有昵称必填、不显示图片上传、只允许 `band.dazaiosamu.me` 调用接口。
 
 ## 待填的占位
 
