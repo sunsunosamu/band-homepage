@@ -9,7 +9,7 @@
 - `fonts/`：自托管的 Noto Serif SC / Noto Sans SC，只含站上用到的字（由 `scripts/subset_fonts.py` 生成）
 - `scripts/`：生成字体子集（`subset_fonts.py`）和 AVIF 照片（`make_avif.py`）的脚本
 - `img/`：从 B 站封面裁出的不露脸局部照（672×378 / 1080p 小图，待换原图）
-- `assets/`：design-taste-frontend skill 的样式与脚本套件
+- `assets/`：design-taste-frontend skill 套件里两个页面实际用到的 16 个文件（布局、动效、导航卡片、“播放最多”旁的渐显照片）。其余没用到的组件、特效、背景已删掉；以后要用套件的其他效果（`data-ui`、`data-ground`、`data-glow` 或别的 `data-moment`），从 skill 里把对应目录拷回来，或在提交 `70a07be` 里找
 - `data/鹿茸猫鸡-B站资料包.zip`：B 站资料包（视频列表、播放数据、成员、封面）
 
 ## 唱机
